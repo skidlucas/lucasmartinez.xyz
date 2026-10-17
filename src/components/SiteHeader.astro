@@ -21,7 +21,7 @@ const getLangPath = (lang: LanguageLink) => (lang === 'en' ? '/' : `/${lang}/`);
 <header class="site-header" data-site-header>
   <span class="name" aria-hidden="true">{t('hero.name')}</span>
   <nav class="links">
-    <a href="/now" class="now-link">{t('nav.now')}</a>
+    <a href="/now/" class="now-link">{t('nav.now')}</a>
     {otherLangs.map((lang) => (
       <a href={getLangPath(lang)} class="lang-link" hreflang={lang === 'kr' ? 'ko' : lang} aria-label={languageLinks[lang]}>
         {langLabels[lang]}
