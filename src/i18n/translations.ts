@@ -72,6 +72,9 @@ export const translations = defineTranslations({
 
 		"projects.title": "projects",
 		"projects.visit": "visit",
+		"projects.grove.title": "grove",
+		"projects.grove.description":
+			"notes and tasks in one place, to replace notion and todoist. local-first, markdown, works offline. comes with an MCP server so my agents can read and write it too.",
 		"projects.runway.title": "runway",
 		"projects.runway.description":
 			"personal envelope budget, heavily inspired by actual budget and compatible with its import/export. adds lots of small features and personal preferences. single-user: everyone deploys their own instance on their own cloudflare account.",
@@ -102,22 +105,20 @@ export const translations = defineTranslations({
 		"now.title": "now",
 		"now.subtitle": "what i'm currently working on",
 		"now.lastUpdated": "last updated",
-		"now.lastUpdatedAt": "october 2026",
+		"now.lastUpdatedAt": "december 2026",
 		"now.work.title": "work",
 		"now.work.content": "building new features at graneet",
 		"now.learning.title": "learning",
-		"now.learning.content": "Effect",
+		"now.learning.content": "Effect, and effect/ui",
 		"now.stack.title": "stack",
 		"now.stack.content": "typescript, react, nestjs, postgresql",
 		"now.reading.title": "reading",
-		"now.reading.content":
-			"a lot of comic books, slam dunk, the strength of the few",
+		"now.reading.content": "a lot of comic books, slam dunk",
 		"now.projects.title": "side projects",
 		"now.projects.content":
-			"mainly hilo, but also jumping around my other personal projects",
+			"mainly grove, and moving my other apps from react to effect/ui",
 		"now.personal.title": "personal",
-		"now.personal.content":
-			"training for a race in marseille (23km, 600m d+)",
+		"now.personal.content": "playing gta 6",
 		"now.inspired.title": "inspired by",
 		"notFound.title": "not found",
 		"notFound.description": "this page doesn't exist.",
@@ -170,6 +171,9 @@ export const translations = defineTranslations({
 
 		"projects.title": "projets",
 		"projects.visit": "visiter",
+		"projects.grove.title": "grove",
+		"projects.grove.description":
+			"notes et tâches au même endroit, pour remplacer notion et todoist. local-first, markdown, fonctionne hors ligne. avec un serveur MCP pour que mes agents puissent aussi y lire et écrire.",
 		"projects.runway.title": "runway",
 		"projects.runway.description":
 			"budget par enveloppes perso, très inspiré d'actual budget et compatible avec son import/export. ajoute plein de petites fonctionnalités et de préférences perso. mono-utilisateur : chacun déploie sa propre instance sur son propre compte cloudflare.",

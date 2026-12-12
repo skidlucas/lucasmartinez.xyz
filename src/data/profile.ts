@@ -133,12 +133,27 @@ const projects = [
 		},
 	},
 	{
+		id: "grove",
+		tags: [
+			"effect",
+			"typescript",
+			"effect/ui",
+			"cloudflare workers",
+			"durable objects",
+			"alchemy",
+		],
+		copy: {
+			title: "projects.grove.title",
+			description: "projects.grove.description",
+		},
+	},
+	{
 		id: "runway",
 		link: "https://github.com/skidlucas/runway",
 		tags: [
 			"effect",
 			"typescript",
-			"tanstack start",
+			"effect/ui",
 			"cloudflare workers",
 			"d1",
 			"drizzle",
@@ -151,7 +166,7 @@ const projects = [
 	},
 	{
 		id: "bara",
-		tags: ["effect", "typescript", "react", "cloudflare workers", "d1"],
+		tags: ["effect", "typescript", "effect/ui", "cloudflare workers", "d1"],
 		link: "https://bara.mtnz.app",
 		copy: {
 			title: "projects.bara.title",
