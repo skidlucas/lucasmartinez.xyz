@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import KonamiCode from '../components/KonamiCode.astro';
+import EffectRun from '../components/EffectRun.astro';
 import type { Language } from '../i18n/translations';
 
 interface Props {
@@ -23,6 +24,7 @@ const { title, description, lang }: Props = Astro.props;
   ]}
 >
   <KonamiCode />
+  <EffectRun />
   <SiteHeader currentLang={lang} />
 
   <main>

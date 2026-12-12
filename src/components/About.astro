@@ -15,7 +15,7 @@ const t = useTranslations(lang);
   <p>{t('about.paragraph1')}</p>
   <p class="secondary">{t('about.paragraph2')}</p>
   <ul class="skills">
-    {skills.map((skill) => <li class="skill">{skill}</li>)}
+    {skills.map((skill) => <li class="skill" data-skill={skill}>{skill}</li>)}
   </ul>
 </section>
 
@@ -47,5 +47,22 @@ const t = useTranslations(lang);
     padding: 0 8px;
     font-size: 12px;
     color: var(--pill-text);
+  }
+
+  /* The only clickable pill: it starts the easter egg in EffectRun.astro. */
+  .skill[data-skill='effect'] {
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .skill[data-skill='effect']:hover {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill[data-skill='effect'] {
+      transition: none;
+    }
   }
 </style>

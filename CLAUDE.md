@@ -56,6 +56,7 @@ The `stuff-i-like` and `snippets` pages were removed before open-sourcing the re
   - ThemeToggle (◐) - shown on all pages
   - BackButton - rendered by `SubPageShell` (so on `/now` and `404`)
   - KonamiCode easter egg
+  - EffectRun easter egg (home pages only, mounted by `HomeShell`): clicking the `effect` skill pill or typing "effect" runs the project cards as fibers (concurrency 3, one card fails twice and retries with a doubling delay, `esc` interrupts) with a trace panel. [src/components/EffectRun.astro](src/components/EffectRun.astro) holds the global `fx-*` styles and the trigger; the logic is in [src/scripts/effectRun.ts](src/scripts/effectRun.ts), imported on first trigger only. Fiber names are read from the rendered cards
 - **Styling**: Global tokens and shared classes (`.container`, `.section-title`, `.page-title`, `.page-subtitle`, `.link`, `.sr-only`, `@keyframes fadeUp`) live in `BaseLayout.astro`. Font: JetBrains Mono via Astro's Fonts API (`fonts` in [astro.config.mjs](astro.config.mjs), exposed as `--font-mono`, self-hosted at build time)
 
 ### Theming System

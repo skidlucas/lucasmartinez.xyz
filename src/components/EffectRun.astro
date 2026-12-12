@@ -1,0 +1,329 @@
+---
+// Easter egg: clicking the `effect` skill pill (or typing "effect") runs the project cards as fibers.
+// No markup of its own: src/scripts/effectRun.ts builds the panel and decorates the cards, hence the global styles.
+---
+
+<style is:global>
+  #projects .project-card[data-fx] {
+    position: relative;
+    transition: opacity 0.3s ease, border-color var(--transition), transform var(--transition);
+  }
+
+  #projects .project-card[data-fx='pending'],
+  #projects .project-card[data-fx='interrupted'] {
+    opacity: 0.45;
+  }
+
+  #projects .project-card[data-fx='failure'] {
+    animation: fxShake 0.4s ease;
+  }
+
+  #projects .project-card[data-fx='success'] {
+    animation: fxSettle 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .fx-ring {
+    position: absolute;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    transition: opacity 0.3s ease;
+  }
+
+  .fx-ring rect {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .fx-chip {
+    position: absolute;
+    top: -11px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    background: var(--bg);
+    border: 1px solid var(--fg);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--fg);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .fx-label:empty {
+    display: none;
+  }
+
+  [data-fx='pending'] > .fx-chip,
+  [data-fx='done'] > .fx-chip {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  [data-fx='success'] > .fx-chip {
+    background: var(--fg);
+    color: var(--bg);
+    animation: fxPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  [data-fx='interrupted'] > .fx-chip {
+    border-color: var(--fg-muted);
+    color: var(--fg-muted);
+  }
+
+  [data-fx='interrupted'] > .fx-ring {
+    opacity: 0.5;
+  }
+
+  [data-fx='done'] > .fx-ring {
+    opacity: 0;
+  }
+
+  .fx-icon {
+    position: relative;
+    flex: none;
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+  }
+
+  .fx-icon::before {
+    content: '';
+    position: absolute;
+  }
+
+  .fx-icon[data-s='pending']::before {
+    inset: 4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .fx-icon[data-s='running'] {
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+    animation: fxSpin 0.9s linear infinite;
+  }
+
+  .fx-icon[data-s='retrying'] {
+    border: 1px dashed currentColor;
+    border-radius: 50%;
+  }
+
+  .fx-icon[data-s='interrupted']::before {
+    inset: 2px;
+    background: currentColor;
+  }
+
+  .fx-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  .fx-icon path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: fxDraw 0.3s ease-out 0.05s forwards;
+  }
+
+  .fx-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 60;
+    width: min(348px, calc(100vw - 24px));
+    padding: 14px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--fg);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--fg);
+    animation: fadeUp 0.35s ease backwards;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .fx-panel.fx-out {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .fx-cmd {
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .fx-rows {
+    margin: 8px 0;
+    list-style: none;
+  }
+
+  .fx-row {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-left: 4px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border);
+    color: var(--fg-muted);
+    transition: color 0.2s ease;
+  }
+
+  .fx-root {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .fx-row[data-s='running'],
+  .fx-row[data-s='failure'],
+  .fx-row[data-s='retrying'],
+  .fx-row[data-s='success'] {
+    color: var(--fg);
+  }
+
+  .fx-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fx-meta {
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  .fx-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-height: 20px;
+  }
+
+  .fx-exit {
+    font-weight: 700;
+  }
+
+  .fx-stop {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--fg-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .fx-stop:hover {
+    color: var(--fg);
+  }
+
+  @keyframes fxSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes fxDraw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes fxPop {
+    from {
+      transform: scale(0.5);
+    }
+  }
+
+  @keyframes fxSettle {
+    from {
+      transform: scale(0.985);
+    }
+  }
+
+  @keyframes fxShake {
+    20% {
+      transform: translateX(-5px);
+    }
+    40% {
+      transform: translateX(4px);
+    }
+    60% {
+      transform: translateX(-3px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .fx-panel {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #projects .project-card[data-fx],
+    .fx-panel,
+    .fx-ring,
+    .fx-row,
+    [data-fx] > .fx-chip,
+    .fx-icon[data-s],
+    .fx-icon path {
+      animation: none;
+      transition: none;
+    }
+
+    .fx-icon path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  const word = 'effect';
+  let typed = '';
+  let running = false;
+
+  async function trigger() {
+    if (running) return;
+    running = true;
+    try {
+      const { runEffect } = await import('../scripts/effectRun');
+      await runEffect();
+    } finally {
+      running = false;
+    }
+  }
+
+  document.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) {
+      typed = '';
+      return;
+    }
+    typed = (typed + event.key.toLowerCase()).slice(-word.length);
+    if (typed === word) {
+      typed = '';
+      void trigger();
+    }
+  });
+
+  document.querySelector('[data-skill="effect"]')?.addEventListener('click', () => void trigger());
+</script>
