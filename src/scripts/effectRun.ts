@@ -1,3 +1,7 @@
+import styles from "../styles/effectRun.css?inline";
+import { addStyles } from "./lazyStyles";
+import { sleep } from "./timing";
+
 type FiberState =
 	| "pending"
 	| "running"
@@ -11,7 +15,7 @@ interface Plan {
 	failures: number;
 }
 
-const COMMAND = "Effect.all(projects, { concurrency: 3 })";
+const COMMAND = "Effect.runFork(Effect.all(projects, { concurrency: 3 }))";
 const CONCURRENCY = 3;
 const MAX_RETRIES = 3;
 const BACKOFF_MS = 350;
@@ -26,24 +30,6 @@ const CHECK =
 	'<svg viewBox="0 0 12 12"><path pathLength="1" d="M2 6.5 4.8 9.3 10 3"/></svg>';
 const CROSS =
 	'<svg viewBox="0 0 12 12"><path pathLength="1" d="M3 3l6 6M9 3 3 9"/></svg>';
-
-function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-	return new Promise((resolve, reject) => {
-		if (signal?.aborted) {
-			reject(signal.reason);
-			return;
-		}
-		const onAbort = () => {
-			clearTimeout(timer);
-			reject(signal?.reason);
-		};
-		const timer = setTimeout(() => {
-			signal?.removeEventListener("abort", onAbort);
-			resolve();
-		}, ms);
-		signal?.addEventListener("abort", onAbort, { once: true });
-	});
-}
 
 async function type(
 	target: HTMLElement,
@@ -299,6 +285,7 @@ export async function runEffect(): Promise<void> {
 		document.querySelectorAll<HTMLElement>("#projects .project-card"),
 	);
 	if (cards.length === 0) return;
+	addStyles("effect-run-styles", styles);
 
 	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const work = new AbortController();

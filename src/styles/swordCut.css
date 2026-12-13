@@ -1,0 +1,50 @@
+/* Sword cut easter egg: elements built by src/scripts/swordCut.ts. */
+
+.cut-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* The transform makes each half the containing block of the copied fixed header. */
+.cut-half {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translate(0, 0);
+}
+
+.cut-page {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+/* A copied element would replay its entrance animation. */
+.cut-stage *,
+.cut-stage *::before,
+.cut-stage *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.cut-ink {
+  position: fixed;
+  inset: 0;
+  z-index: 2001;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: var(--fg);
+}
+
+/* Blank paper in the colours of the theme, between the page and the ink. */
+.cut-paper {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--bg);
+  opacity: 0;
+}

@@ -1,0 +1,231 @@
+/* Eclipse easter egg: elements built by src/scripts/eclipse.ts. One timeline of --ec-total drives every layer.
+   Drawn like an ink panel: a grey hatched sky, a black sun with a thin white fringe, black ground.
+   The base style of each layer is the totality frame: that is what shows when motion is reduced. Only
+   transform and opacity are animated. */
+
+.ec-sky {
+  --ec-ink: #050505;
+  --ec-light: 244, 244, 241;
+  --ec-size: min(40vmin, 330px);
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  overflow: hidden;
+}
+
+.ec-sky > *,
+.ec-disc > * {
+  position: absolute;
+  animation-duration: var(--ec-total);
+  animation-fill-mode: both;
+}
+
+/* Opaque: the page changes theme behind it. Lighter around the sun, as if lit from behind the moon. */
+.ec-veil {
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% var(--ec-cy),
+    #8f8f8c 0,
+    #7b7b78 calc(var(--ec-size) * 0.8),
+    #5d5d5b calc(var(--ec-size) * 1.6),
+    #3e3e3d calc(var(--ec-size) * 2.6),
+    #2a2a29 calc(var(--ec-size) * 4)
+  );
+  animation-name: ecVeil;
+  animation-timing-function: ease-in;
+}
+
+/* Wider than the screen so that it can drift. Its picture is set by the script. */
+.ec-clouds {
+  position: absolute;
+  inset: 0 -10%;
+  background-size: cover;
+  background-position: center;
+  animation: ecDrift 48s linear infinite alternate;
+}
+
+.ec-ground {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 46%, rgba(5, 5, 5, 0.75) 62%, var(--ec-ink) 74%);
+}
+
+/* The moon and the light around it move as one. */
+.ec-disc {
+  top: var(--ec-cy);
+  left: 50%;
+  width: 0;
+  height: 0;
+  animation-name: ecMoon;
+}
+
+.ec-halo,
+.ec-moon {
+  border-radius: 50%;
+}
+
+.ec-halo {
+  width: calc(var(--ec-size) * 1.7);
+  height: calc(var(--ec-size) * 1.7);
+  margin: calc(var(--ec-size) * -0.85) 0 0 calc(var(--ec-size) * -0.85);
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--ec-light), 0.5) 58%,
+    rgba(var(--ec-light), 0.22) 70%,
+    rgba(var(--ec-light), 0.07) 84%,
+    transparent 100%
+  );
+  animation-name: ecHalo;
+}
+
+/* Three drawings of the same fringe, shown in turn like the frames of a hand drawn animation. */
+.ec-fringe {
+  width: calc(var(--ec-size) * 2);
+  height: calc(var(--ec-size) * 2);
+  margin: calc(var(--ec-size) * -1) 0 0 calc(var(--ec-size) * -1);
+  fill: rgb(var(--ec-light));
+  animation-name: ecFringe;
+}
+
+.ec-fringe path {
+  opacity: 0;
+  animation: ecBoil 0.54s step-end infinite;
+}
+
+.ec-fringe path:first-child {
+  opacity: 1;
+}
+
+.ec-fringe path:nth-child(2) {
+  animation-delay: -0.36s;
+}
+
+.ec-fringe path:nth-child(3) {
+  animation-delay: -0.18s;
+}
+
+.ec-moon {
+  width: var(--ec-size);
+  height: var(--ec-size);
+  margin: calc(var(--ec-size) / -2) 0 0 calc(var(--ec-size) / -2);
+  background: var(--ec-ink);
+}
+
+.ec-kanji {
+  right: 6vw;
+  bottom: 8vh;
+  width: clamp(56px, 12vmin, 120px);
+  height: clamp(56px, 12vmin, 120px);
+  fill: rgba(var(--ec-light), 0.55);
+  animation-name: ecMark;
+}
+
+/* Print grain: black specks, so the sky is stippled and the blacks stay black. */
+.ec-grain {
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ec-peak: 0.5;
+  opacity: var(--ec-peak);
+  animation-name: ecVeil;
+}
+
+@keyframes ecVeil {
+  0% {
+    opacity: 0;
+  }
+  28%,
+  74% {
+    opacity: var(--ec-peak, 1);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Out of the theme toggle, and back into it. */
+@keyframes ecMoon {
+  0% {
+    transform: translate(var(--ec-dx), var(--ec-dy)) scale(0.04);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  28%,
+  74% {
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  100% {
+    transform: translate(var(--ec-dx), var(--ec-dy)) scale(0.04);
+  }
+}
+
+@keyframes ecFringe {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  34%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ecHalo {
+  0%,
+  24% {
+    opacity: 0;
+  }
+  36%,
+  70% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ecMark {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  38%,
+  68% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ecBoil {
+  0% {
+    opacity: 1;
+  }
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ecDrift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+
+/* Without motion the sky is shown at totality, then removed by the script. */
+@media (prefers-reduced-motion: reduce) {
+  .ec-sky,
+  .ec-sky * {
+    animation: none !important;
+  }
+}

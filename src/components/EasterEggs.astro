@@ -1,0 +1,210 @@
+---
+// Triggers of the home page easter eggs. Each egg (script, styles, kanji outline) is only downloaded
+// the first time it is triggered:
+// - effect run: click the `effect` skill pill, or type "effect"  -> src/scripts/effectRun.ts
+// - sword cut:  type "musashi", or a fast straight drag          -> src/scripts/swordCut.ts
+// - eclipse:    five quick clicks on the theme toggle            -> src/scripts/eclipse.ts
+// The only hints on the page are hover effects: an element with a `data-whisper` attribute shows that
+// word (the effect pill), the word "reading" of the bio is sliced (styles in About.astro), and the theme
+// toggle turns into a black sun (styles below).
+---
+
+<script>
+  import { onTypedWord, playExclusive, whisper } from '../scripts/easterEggs';
+
+  interface Point {
+    x: number;
+    y: number;
+  }
+
+  // Hover hints
+  for (const node of document.querySelectorAll<HTMLElement>('[data-whisper]')) {
+    whisper(node, node.dataset.whisper ?? '');
+  }
+
+  // Effect run
+  const runEffect = () =>
+    void playExclusive(async () => {
+      const { runEffect } = await import('../scripts/effectRun');
+      await runEffect();
+    });
+
+  onTypedWord('effect', runEffect);
+  document.querySelector('[data-skill="effect"]')?.addEventListener('click', runEffect);
+
+  // Eclipse
+  const ECLIPSE_CLICKS = 5;
+  const ECLIPSE_WINDOW_MS = 2000;
+  const toggle = document.getElementById('theme-toggle');
+  let clicks: number[] = [];
+
+  toggle?.addEventListener('click', (event) => {
+    // The eclipse itself clicks the toggle to change the theme.
+    if (!event.isTrusted) return;
+    const now = performance.now();
+    clicks = clicks.filter((time) => now - time < ECLIPSE_WINDOW_MS).concat(now);
+    if (clicks.length < ECLIPSE_CLICKS) return;
+    clicks = [];
+    void playExclusive(async () => {
+      const { eclipse } = await import('../scripts/eclipse');
+      await eclipse(toggle);
+    });
+  });
+
+  // Sword cut
+  // The stroke is what the pointer covers in STROKE_MS. The release may come a little later: a hand
+  // slows down before it lets go.
+  const STROKE_MS = 400;
+  const RELEASE_MS = 650;
+  const MIN_LENGTH = 0.35;
+  const CONTROLS = 'a, button, input, textarea, select';
+  // Swipes from the screen edge belong to the browser (back and forward).
+  const TOUCH_EDGE = 24;
+
+  const cut = (gesture?: { from: Point; to: Point }) =>
+    void playExclusive(async () => {
+      const { swordCut } = await import('../scripts/swordCut');
+      await swordCut(gesture);
+    });
+
+  onTypedWord('musashi', () => cut());
+
+  let drag: Point[] = [];
+  let dragStartedAt = 0;
+
+  function beginDrag(point: Point) {
+    drag = [point];
+    dragStartedAt = performance.now();
+  }
+
+  function extendDrag(point: Point) {
+    if (drag.length > 0 && performance.now() - dragStartedAt <= STROKE_MS) drag.push(point);
+  }
+
+  function endDrag(touch: boolean) {
+    const path = drag;
+    drag = [];
+    if (path.length < 3 || performance.now() - dragStartedAt > RELEASE_MS) return;
+
+    const from = path[0];
+    const to = path[path.length - 1];
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    const minLength = touch
+      ? window.innerWidth * 0.5
+      : Math.max(300, Math.hypot(window.innerWidth, window.innerHeight) * MIN_LENGTH);
+    if (length < minLength) return;
+    // On a touch screen a steep swipe is a scroll.
+    if (touch && Math.abs(dy) > Math.abs(dx) * 0.7) return;
+
+    const bend = Math.max(
+      ...path.map(({ x, y }) => Math.abs((x - from.x) * dy - (y - from.y) * dx) / length),
+    );
+    if (bend > length * 0.12) return;
+
+    window.getSelection()?.removeAllRanges();
+    cut({ from, to });
+  }
+
+  // A drag that starts on text or on a control is a selection, a click or a link drag.
+  function startsOnContent(target: EventTarget | null) {
+    if (!(target instanceof Element)) return true;
+    if (target.closest(CONTROLS)) return true;
+    return [...target.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+    );
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.shiftKey) return;
+    if (startsOnContent(event.target)) return;
+    // With a selection left on the page, the browser can take this press for a drag of the selected
+    // text and cancel the pointer.
+    window.getSelection()?.removeAllRanges();
+    beginDrag({ x: event.clientX, y: event.clientY });
+  });
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') extendDrag({ x: event.clientX, y: event.clientY });
+  });
+  document.addEventListener('pointerup', (event) => {
+    if (event.pointerType === 'mouse') endDrag(false);
+  });
+  // Mouse only: a touch pointer is cancelled as soon as the browser takes a swipe for a scroll, while
+  // the touch events of that swipe keep coming.
+  document.addEventListener('pointercancel', (event) => {
+    if (event.pointerType === 'mouse') drag = [];
+  });
+
+  document.addEventListener(
+    'touchstart',
+    (event) => {
+      const [touch] = event.touches;
+      const fromEdge = touch.clientX < TOUCH_EDGE || touch.clientX > window.innerWidth - TOUCH_EDGE;
+      if (event.touches.length !== 1 || fromEdge) drag = [];
+      else beginDrag({ x: touch.clientX, y: touch.clientY });
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    'touchmove',
+    (event) => {
+      const [touch] = event.touches;
+      extendDrag({ x: touch.clientX, y: touch.clientY });
+    },
+    { passive: true },
+  );
+  document.addEventListener('touchend', () => endDrag(true), { passive: true });
+  document.addEventListener('touchcancel', () => {
+    drag = [];
+  });
+</script>
+
+<!-- Global: the theme toggle belongs to another component. This file is only mounted where the
+     eclipse exists, so the hint does not show on the other pages. -->
+<style is:global>
+  /* Hint of the eclipse easter egg: under the pointer, the toggle turns into a black sun with a thin
+     fringe. Not on touch screens, where the hover state would stick to the toggle after a tap. */
+  @media (hover: hover) {
+    #theme-toggle {
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    #theme-toggle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0.6em;
+      height: 0.6em;
+      margin: -0.3em 0 0 -0.3em;
+      border-radius: 50%;
+      background: #0a0a0a;
+      box-shadow:
+        0 0 0 1px var(--bg),
+        0 0 0 2px var(--fg);
+      opacity: 0;
+      transform: scale(0.5);
+      transition:
+        opacity 0.2s ease,
+        transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+    }
+
+    #theme-toggle:hover {
+      color: transparent;
+    }
+
+    #theme-toggle:hover::before {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #theme-toggle,
+    #theme-toggle::before {
+      transition: none;
+    }
+  }
+</style>

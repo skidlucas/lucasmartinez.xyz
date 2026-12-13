@@ -13,9 +13,16 @@ const t = useTranslations(lang);
 <section id="about" class="about">
   <h2 class="section-title">{t('about.title')}</h2>
   <p>{t('about.paragraph1')}</p>
-  <p class="secondary">{t('about.paragraph2')}</p>
+  {/* The sentence carries markup: a struck word and the word that hints at an easter egg. */}
+  <p class="secondary" set:html={t('about.paragraph2')} />
   <ul class="skills">
-    {skills.map((skill) => <li class="skill" data-skill={skill}>{skill}</li>)}
+    {
+      skills.map((skill) => (
+        <li class="skill" data-skill={skill} data-whisper={skill === 'effect' ? 'yield*' : undefined}>
+          {skill}
+        </li>
+      ))
+    }
   </ul>
 </section>
 
@@ -49,20 +56,101 @@ const t = useTranslations(lang);
     color: var(--pill-text);
   }
 
-  /* The only clickable pill: it starts the easter egg in EffectRun.astro. */
+  /* The only clickable pill: it starts an easter egg (see EasterEggs.astro). */
   .skill[data-skill='effect'] {
     cursor: pointer;
-    transition: border-color var(--transition), color var(--transition);
+  }
+</style>
+
+<!-- Global: the word comes from a translation string, so it carries no scope attribute. -->
+<style is:global>
+  /* Hint of the sword cut easter egg: on hover an ink line crosses the word and its two halves slip
+     apart. The halves are copies of the word (data-text), the real one being hidden meanwhile. */
+  .slice {
+    /* Half the rise of the cut across the word, and the height it crosses at. */
+    --cut: 4px;
+    --mid: 54%;
+    position: relative;
+    display: inline-block;
+    margin: 0 -4px;
+    padding: 0 4px;
+    /* Leaving: the real word only comes back once the halves have joined. */
+    transition: color 0s 0.22s;
   }
 
-  .skill[data-skill='effect']:hover {
-    border-color: var(--fg);
-    color: var(--fg);
+  .slice::before,
+  .slice::after {
+    content: attr(data-text);
+    /* Empty alternative text, so that screen readers do not read the word three times. */
+    content: attr(data-text) / '';
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    color: var(--text-3);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0s 0.22s;
+  }
+
+  .slice::before {
+    clip-path: polygon(0 0, 100% 0, 100% calc(var(--mid) - var(--cut)), 0 calc(var(--mid) + var(--cut)));
+  }
+
+  .slice::after {
+    clip-path: polygon(0 calc(var(--mid) + var(--cut)), 100% calc(var(--mid) - var(--cut)), 100% 100%, 0 100%);
+  }
+
+  .slice i {
+    position: absolute;
+    inset: 0;
+    background: var(--fg);
+    opacity: 0;
+    pointer-events: none;
+    clip-path: polygon(
+      0 calc(var(--mid) + var(--cut) - 0.6px),
+      0 calc(var(--mid) + var(--cut) - 0.6px),
+      0 calc(var(--mid) + var(--cut) + 0.6px),
+      0 calc(var(--mid) + var(--cut) + 0.6px)
+    );
+    transition: clip-path 0.2s ease, opacity 0.2s ease;
+  }
+
+  .slice:hover {
+    color: transparent;
+    transition-delay: 0s;
+  }
+
+  .slice:hover::before,
+  .slice:hover::after {
+    opacity: 1;
+    transition: transform 0.28s cubic-bezier(0.7, 0, 0.25, 1) 0.12s, opacity 0s;
+  }
+
+  .slice:hover::before {
+    transform: translate(3px, -0.5px);
+  }
+
+  .slice:hover::after {
+    transform: translate(-3px, 0.5px);
+  }
+
+  .slice:hover i {
+    opacity: 1;
+    clip-path: polygon(
+      0 calc(var(--mid) + var(--cut) - 0.6px),
+      100% calc(var(--mid) - var(--cut) - 0.6px),
+      100% calc(var(--mid) - var(--cut) + 0.6px),
+      0 calc(var(--mid) + var(--cut) + 0.6px)
+    );
+    transition: clip-path 0.12s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0s;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .skill[data-skill='effect'] {
-      transition: none;
+    .slice,
+    .slice::before,
+    .slice::after,
+    .slice i {
+      transition: none !important;
     }
   }
 </style>
