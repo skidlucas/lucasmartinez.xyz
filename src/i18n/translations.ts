@@ -33,7 +33,7 @@ export const translations = defineTranslations({
 		"about.paragraph1":
 			"software engineer based in the south of france with a preference for backend. i like solving problems and feeling useful.",
 		"about.paragraph2":
-			'when not <s>writing</s> prompting code, you can find me running, playing football or padel, gaming, <span class="slice" data-text="reading">reading<i></i></span>, or taking care of my daughters.',
+			'when not <s>writing</s> prompting code, you can find me running, playing football or padel, gaming, <span class="nowrap"><span class="slice" data-text="reading">reading<i></i></span>,</span> or taking care of my daughters.',
 
 		"experiences.title": "experiences",
 		"experiences.graneet.title": "senior software engineer",
@@ -132,7 +132,7 @@ export const translations = defineTranslations({
 		"about.paragraph1":
 			"software engineer basé dans le sud de la france avec une préférence pour le backend. j'aime résoudre des problèmes et me sentir utile.",
 		"about.paragraph2":
-			'quand je <s>n\'écris</s> ne prompte pas de code, tu pourras me trouver en train de courir, jouer au foot ou au padel, aux jeux vidéo, <span class="slice" data-text="lire">lire<i></i></span>, ou m\'occuper de mes filles.',
+			'quand je <s>n\'écris</s> ne prompte pas de code, tu pourras me trouver en train de courir, jouer au foot ou au padel, aux jeux vidéo, <span class="nowrap"><span class="slice" data-text="lire">lire<i></i></span>,</span> ou m\'occuper de mes filles.',
 
 		"experiences.title": "expériences",
 		"experiences.graneet.title": "senior software engineer",

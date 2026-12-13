@@ -64,6 +64,11 @@ const t = useTranslations(lang);
 
 <!-- Global: the word comes from a translation string, so it carries no scope attribute. -->
 <style is:global>
+  /* .slice is an inline-block, which lets a line break before the comma that follows it. */
+  .nowrap {
+    white-space: nowrap;
+  }
+
   /* Hint of the sword cut easter egg: on hover an ink line crosses the word and its two halves slip
      apart. The halves are copies of the word (data-text), the real one being hidden meanwhile. */
   .slice {
