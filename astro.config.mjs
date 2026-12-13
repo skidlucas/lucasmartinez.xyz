@@ -5,6 +5,8 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://lucasmartinez.xyz',
+  // The page CSS is about 2 kB gzipped: inlined, it no longer costs a render-blocking request
+  build: { inlineStylesheets: 'always' },
   fonts: [
     {
       provider: fontProviders.google(),

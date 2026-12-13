@@ -23,7 +23,7 @@ const getLangPath = (lang: LanguageLink) => (lang === 'en' ? '/' : `/${lang}/`);
   <nav class="links">
     <a href="/now/" class="now-link">{t('nav.now')}</a>
     {otherLangs.map((lang) => (
-      <a href={getLangPath(lang)} class="lang-link" hreflang={lang === 'kr' ? 'ko' : lang} aria-label={languageLinks[lang]}>
+      <a href={getLangPath(lang)} class="lang-link" hreflang={lang === 'kr' ? 'ko' : lang} aria-label={`${langLabels[lang]} (${languageLinks[lang]})`}>
         {langLabels[lang]}
       </a>
     ))}
