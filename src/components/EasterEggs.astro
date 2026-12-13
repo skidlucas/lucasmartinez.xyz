@@ -2,7 +2,8 @@
 // Triggers of the home page easter eggs. Each egg (script, styles, kanji outline) is only downloaded
 // the first time it is triggered:
 // - effect run: click the `effect` skill pill, or type "effect"  -> src/scripts/effectRun.ts
-// - sword cut:  type "musashi", or a fast straight drag          -> src/scripts/swordCut.ts
+// - sword cut:  type "musashi", a fast straight drag or swipe,
+//               or five quick clicks on the word "reading"       -> src/scripts/swordCut.ts
 // - eclipse:    five quick clicks on the theme toggle            -> src/scripts/eclipse.ts
 // The only hints on the page are hover effects: an element with a `data-whisper` attribute shows that
 // word (the effect pill), the word "reading" of the bio is sliced (styles in About.astro), and the theme
@@ -32,24 +33,32 @@
   onTypedWord('effect', runEffect);
   document.querySelector('[data-skill="effect"]')?.addEventListener('click', runEffect);
 
-  // Eclipse
-  const ECLIPSE_CLICKS = 5;
-  const ECLIPSE_WINDOW_MS = 2000;
-  const toggle = document.getElementById('theme-toggle');
-  let clicks: number[] = [];
+  const QUICK_CLICKS = 5;
+  const QUICK_CLICKS_MS = 2000;
 
-  toggle?.addEventListener('click', (event) => {
-    // The eclipse itself clicks the toggle to change the theme.
-    if (!event.isTrusted) return;
-    const now = performance.now();
-    clicks = clicks.filter((time) => now - time < ECLIPSE_WINDOW_MS).concat(now);
-    if (clicks.length < ECLIPSE_CLICKS) return;
-    clicks = [];
-    void playExclusive(async () => {
-      const { eclipse } = await import('../scripts/eclipse');
-      await eclipse(toggle);
+  function onQuickClicks(node: HTMLElement, play: () => void) {
+    let clicks: number[] = [];
+    node.addEventListener('click', (event) => {
+      // The eclipse itself clicks the toggle to change the theme.
+      if (!event.isTrusted) return;
+      const now = performance.now();
+      clicks = clicks.filter((time) => now - time < QUICK_CLICKS_MS).concat(now);
+      if (clicks.length < QUICK_CLICKS) return;
+      clicks = [];
+      play();
     });
-  });
+  }
+
+  // Eclipse
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    onQuickClicks(toggle, () =>
+      void playExclusive(async () => {
+        const { eclipse } = await import('../scripts/eclipse');
+        await eclipse(toggle);
+      }),
+    );
+  }
 
   // Sword cut
   // The stroke is what the pointer covers in STROKE_MS. The release may come a little later: a hand
@@ -72,6 +81,15 @@
     });
 
   onTypedWord('musashi', () => cut());
+
+  const sliced = document.querySelector<HTMLElement>('.slice');
+  if (sliced) {
+    onQuickClicks(sliced, () => cut());
+    // Quick clicks on a word select it, then its paragraph.
+    sliced.addEventListener('mousedown', (event) => {
+      if (event.detail > 1) event.preventDefault();
+    });
+  }
 
   let drag: Point[] = [];
   let dragStartedAt = 0;

@@ -74,6 +74,8 @@ const t = useTranslations(lang);
     display: inline-block;
     margin: 0 -4px;
     padding: 0 4px;
+    /* Quick taps on the word start the sword cut: without this a phone takes them for a double-tap zoom. */
+    touch-action: manipulation;
     /* Leaving: the real word only comes back once the halves have joined. */
     transition: color 0s 0.22s;
   }
