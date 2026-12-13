@@ -57,6 +57,10 @@
   const STROKE_MS = 400;
   const RELEASE_MS = 650;
   const MIN_LENGTH = 0.35;
+  // A finger is slower and less straight than a mouse, and it may rest on the screen before it moves:
+  // its stroke is what it covers in the last TOUCH_STROKE_MS before it lifts.
+  const TOUCH_STROKE_MS = 500;
+  const TOUCH_MIN_LENGTH = 0.4;
   const CONTROLS = 'a, button, input, textarea, select';
   // Swipes from the screen edge belong to the browser (back and forward).
   const TOUCH_EDGE = 24;
@@ -81,18 +85,22 @@
     if (drag.length > 0 && performance.now() - dragStartedAt <= STROKE_MS) drag.push(point);
   }
 
-  function endDrag(touch: boolean) {
+  function endDrag() {
     const path = drag;
     drag = [];
-    if (path.length < 3 || performance.now() - dragStartedAt > RELEASE_MS) return;
+    if (performance.now() - dragStartedAt > RELEASE_MS) return;
+    cutAlong(path, false);
+  }
 
+  function cutAlong(path: Point[], touch: boolean) {
+    if (path.length < 3) return;
     const from = path[0];
     const to = path[path.length - 1];
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const length = Math.hypot(dx, dy);
     const minLength = touch
-      ? window.innerWidth * 0.5
+      ? window.innerWidth * TOUCH_MIN_LENGTH
       : Math.max(300, Math.hypot(window.innerWidth, window.innerHeight) * MIN_LENGTH);
     if (length < minLength) return;
     // On a touch screen a steep swipe is a scroll.
@@ -101,7 +109,8 @@
     const bend = Math.max(
       ...path.map(({ x, y }) => Math.abs((x - from.x) * dy - (y - from.y) * dx) / length),
     );
-    if (bend > length * 0.12) return;
+    // A thumb swipes in an arc.
+    if (bend > length * (touch ? 0.2 : 0.12)) return;
 
     window.getSelection()?.removeAllRanges();
     cut({ from, to });
@@ -128,7 +137,7 @@
     if (event.pointerType === 'mouse') extendDrag({ x: event.clientX, y: event.clientY });
   });
   document.addEventListener('pointerup', (event) => {
-    if (event.pointerType === 'mouse') endDrag(false);
+    if (event.pointerType === 'mouse') endDrag();
   });
   // Mouse only: a touch pointer is cancelled as soon as the browser takes a swipe for a scroll, while
   // the touch events of that swipe keep coming.
@@ -136,27 +145,41 @@
     if (event.pointerType === 'mouse') drag = [];
   });
 
+  let swipe: (Point & { at: number })[] = [];
+
   document.addEventListener(
     'touchstart',
     (event) => {
       const [touch] = event.touches;
       const fromEdge = touch.clientX < TOUCH_EDGE || touch.clientX > window.innerWidth - TOUCH_EDGE;
-      if (event.touches.length !== 1 || fromEdge) drag = [];
-      else beginDrag({ x: touch.clientX, y: touch.clientY });
+      const alone = event.touches.length === 1 && !fromEdge;
+      swipe = alone ? [{ x: touch.clientX, y: touch.clientY, at: performance.now() }] : [];
     },
     { passive: true },
   );
   document.addEventListener(
     'touchmove',
     (event) => {
+      if (swipe.length === 0) return;
       const [touch] = event.touches;
-      extendDrag({ x: touch.clientX, y: touch.clientY });
+      const now = performance.now();
+      swipe = swipe.filter((point) => now - point.at <= TOUCH_STROKE_MS);
+      swipe.push({ x: touch.clientX, y: touch.clientY, at: now });
     },
     { passive: true },
   );
-  document.addEventListener('touchend', () => endDrag(true), { passive: true });
+  document.addEventListener(
+    'touchend',
+    () => {
+      const now = performance.now();
+      const path = swipe.filter((point) => now - point.at <= TOUCH_STROKE_MS);
+      swipe = [];
+      cutAlong(path, true);
+    },
+    { passive: true },
+  );
   document.addEventListener('touchcancel', () => {
-    drag = [];
+    swipe = [];
   });
 </script>
 
