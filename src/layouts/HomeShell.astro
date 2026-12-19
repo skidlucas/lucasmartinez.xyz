@@ -1,7 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import KonamiCode from '../components/KonamiCode.astro';
 import EasterEggs from '../components/EasterEggs.astro';
 import type { Language } from '../i18n/translations';
 
@@ -23,7 +22,6 @@ const { title, description, lang }: Props = Astro.props;
     { lang: 'fr', href: '/fr/' },
   ]}
 >
-  <KonamiCode />
   <EasterEggs />
   <SiteHeader currentLang={lang} />
 
