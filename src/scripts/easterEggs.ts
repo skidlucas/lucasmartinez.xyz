@@ -4,6 +4,8 @@
 export function onTypedWord(word: string, run: () => void) {
 	let typed = "";
 	document.addEventListener("keydown", (event) => {
+		// Shift only changes the case of the next letter, which is lowered below.
+		if (event.key === "Shift") return;
 		if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) {
 			typed = "";
 			return;

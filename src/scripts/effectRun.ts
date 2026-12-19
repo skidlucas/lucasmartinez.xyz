@@ -255,8 +255,8 @@ function startTicker(fibers: Fiber[], root: ReturnType<typeof createRow>) {
 
 let taglineBusy = false;
 
-/** Borrows the hero tagline to print the exit value, then types the tagline back. */
-async function announceOnTagline(text: string, reduced: boolean) {
+/** Borrows the hero tagline to print the exit value, then types the tagline back. Aborting puts it back at once. */
+async function announceOnTagline(text: string, reduced: boolean, signal: AbortSignal) {
 	const target = document.querySelector<HTMLElement>("[data-typed]");
 	const original = target?.dataset.typed;
 	// The hero types its tagline on a timer chain: writing before it is done would be overwritten.
@@ -268,12 +268,14 @@ async function announceOnTagline(text: string, reduced: boolean) {
 	try {
 		if (reduced) {
 			target.textContent = text;
-			await sleep(TAGLINE_HOLD_MS);
+			await sleep(TAGLINE_HOLD_MS, signal);
 		} else {
-			await type(target, text, 45);
-			await sleep(TAGLINE_HOLD_MS);
-			await type(target, original, 25);
+			await type(target, text, 45, signal);
+			await sleep(TAGLINE_HOLD_MS, signal);
+			await type(target, original, 25, signal);
 		}
+	} catch (cause) {
+		if (!signal.aborted) throw cause;
 	} finally {
 		target.textContent = original;
 		taglineBusy = false;
@@ -308,6 +310,7 @@ export async function runEffect(): Promise<void> {
 	scrollToProjects(reduced);
 
 	let stopTicker: (() => number) | undefined;
+	let announcing: Promise<void> | undefined;
 	try {
 		let exit: string;
 		try {
@@ -326,7 +329,7 @@ export async function runEffect(): Promise<void> {
 				panel.root.set("success", formatDuration(stopTicker()));
 			}
 			exit = "→ Exit.Success";
-			void announceOnTagline("Exit.Success", reduced);
+			announcing = announceOnTagline("Exit.Success", reduced, linger.signal);
 		} catch (cause) {
 			if (!work.signal.aborted) throw cause;
 			stopTicker?.();
@@ -356,9 +359,11 @@ export async function runEffect(): Promise<void> {
 		if (!reduced) await sleep(FADE_MS);
 	} finally {
 		stopTicker?.();
-		document.removeEventListener("keydown", onKeydown);
 		window.removeEventListener("resize", onResize);
 		fibers.forEach((fiber) => fiber.dispose());
 		panel.node.remove();
+		// The tagline outlasts the panel. The egg only ends once it is back, and esc still restores it.
+		await announcing;
+		document.removeEventListener("keydown", onKeydown);
 	}
 }

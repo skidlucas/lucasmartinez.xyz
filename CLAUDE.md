@@ -92,7 +92,7 @@ Deployed to **Cloudflare Workers** as static assets (Git-connected, auto-deploy 
 
 **Motion**: every animation (hero fade-up, typing, /now fade-up and pulse, card lift) must be neutralised under `@media (prefers-reduced-motion: reduce)` in the component that declares it; the hero typing script shows the full sentence instead. No scroll-reveal: content must be visible without JS (the typed tagline has a `<noscript>` fallback).
 
-**Verification**: `bun run check && bun run build` is the gate; [.github/workflows/ci.yml](.github/workflows/ci.yml) runs it on push/PR.
+**Verification**: `bun run check && bun run build` is the gate; [.github/workflows/ci.yml](.github/workflows/ci.yml) runs it on push/PR. `bun run verify` model checks the easter eggs with TLA-ts (models in `verification/`, see README): a model copies the logic of the functions it names, so update it when you change them, and run it.
 
 **Theme**: applied before first paint by the inline `is:inline` bootstrap in `BaseLayout.astro`; [src/scripts/themePreference.ts](src/scripts/themePreference.ts) only wires the toggle click. Do not duplicate theme resolution.
 
