@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <text x="64" y="96" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="80" font-weight="bold" class="t">lm</text>
-  <style>
-    .t { fill: #0a0a0a; }
-    @media (prefers-color-scheme: dark) {
-      .t { fill: #ffffff; }
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 824">
+<style>.tile{fill:#0a0a0a}.lm{fill:#fafaf9}@media (prefers-color-scheme:dark){.tile{fill:#fafaf9}.lm{fill:#0a0a0a}}</style>
+<rect class="tile" width="824" height="824" rx="186"/>
+<g class="lm"><g transform="translate(412 412) rotate(-7) scale(0.553 0.619) translate(-615.2 365.0)"><path transform="translate(-25.0 0)" d="M565 0L390 0Q332 0 288-24.5Q244-49 219.5-93Q195-137 195-195L195-195L195-595L25-595L25-730L345-730L345-195Q345-168 361.5-151.5Q378-135 405-135L405-135L565-135L565 0Z"/><path transform="translate(559.6 0) scale(1.2 1)" d="M171 0L42 0L42-550L160-550L160-470L184-470L165-456Q165-503 192-531.5Q219-560 259-560L259-560Q302-560 326-523Q350-486 350-425L350-425L332-470L360-470L351-456Q351-503 377-531.5Q403-560 447-560L447-560Q497-560 528-522.5Q559-485 559-420L559-420L559 0L430 0L430-410Q430-433 420-445.5Q410-458 391-458L391-458Q372-458 362-445.5Q352-433 352-410L352-410L352 0L249 0L249-410Q249-433 239-445.5Q229-458 210-458L210-458Q191-458 181-445.5Q171-433 171-410L171-410L171 0Z"/></g></g>
 </svg>

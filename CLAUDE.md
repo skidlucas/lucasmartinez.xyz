@@ -71,7 +71,7 @@ CSS custom properties in BaseLayout:
 
 ### Static Assets
 Located in `public/` directory (served at root):
-- `favicon.svg`
+- `favicon.svg` (follows the OS theme) and `apple-touch-icon.png` (180×180, home screen) - "lm" in JetBrains Mono baked as paths; regenerate both with `bun scripts/generate-icons.ts` (needs network, output committed)
 - `robots.txt`
 - `_headers` - security headers + cache policy (read by Cloudflare at deploy)
 - `og.png` - 1200×630 Open Graph image; regenerate with `bun scripts/generate-og.ts` (downloads JetBrains Mono from Google Fonts and renders text as paths with `opentype.js` + `sharp`, so the output doesn't depend on installed fonts; it needs network, so the PNG is committed and NOT regenerated in CI)
