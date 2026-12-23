@@ -189,11 +189,11 @@ const projects = [
 		},
 	},
 	{
-		id: "pasta",
-		tags: ["swift", "swiftui", "macos", "sqlite"],
+		id: "cockpit",
+		tags: ["typescript", "react", "tailwind", "sqlite", "executor", "mcp"],
 		copy: {
-			title: "projects.pasta.title",
-			description: "projects.pasta.description",
+			title: "projects.cockpit.title",
+			description: "projects.cockpit.description",
 		},
 	},
 	{

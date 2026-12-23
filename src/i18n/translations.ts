@@ -78,9 +78,9 @@ export const translations = defineTranslations({
 		"projects.runway.title": "runway",
 		"projects.runway.description":
 			"personal envelope budget, heavily inspired by actual budget and compatible with its import/export. adds lots of small features and personal preferences. single-user: everyone deploys their own instance on their own cloudflare account.",
-		"projects.pasta.title": "pasta",
-		"projects.pasta.description":
-			"native macos app to set text aside in one keystroke: things to tell the AI later, answers worth keeping. fully vibe coded, for a need i had every single day.",
+		"projects.cockpit.title": "cockpit",
+		"projects.cockpit.description":
+			"personal dashboard built on executor that follows each merge request from merge to production: pipelines, QA, releases. also starts code reviews and QA runs done by AI agents. replaces my daily tour of browser tabs.",
 		"projects.re7.title": "re7",
 		"projects.re7.description":
 			"recipe manager for the household. all my own recipes in one place, in the same format. fully vibe coded, purely to scratch a personal itch.",
@@ -177,9 +177,9 @@ export const translations = defineTranslations({
 		"projects.runway.title": "runway",
 		"projects.runway.description":
 			"budget par enveloppes perso, très inspiré d'actual budget et compatible avec son import/export. ajoute plein de petites fonctionnalités et de préférences perso. mono-utilisateur : chacun déploie sa propre instance sur son propre compte cloudflare.",
-		"projects.pasta.title": "pasta",
-		"projects.pasta.description":
-			"app macos native pour mettre un texte de côté en un raccourci : des trucs à dire à l'IA plus tard, des réponses qui valent le coup d'être gardées. entièrement vibecodé, pour un besoin que j'avais tous les jours.",
+		"projects.cockpit.title": "cockpit",
+		"projects.cockpit.description":
+			"tableau de bord perso, fait avec executor, qui suit chaque merge request, du merge à la mise en prod : pipelines, QA, déploiements. lance aussi des reviews et des QA faites par des agents IA. remplace ma tournée quotidienne des onglets.",
 		"projects.re7.title": "re7",
 		"projects.re7.description":
 			"gestion de recettes pour le foyer. toutes mes recettes au même endroit, avec le même format. entièrement vibecodé, uniquement pour un besoin perso.",
